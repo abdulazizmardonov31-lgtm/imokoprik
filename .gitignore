@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local training and participant data
+data/landmarks.csv
+data/consent.csv
+data/*.mp4
+data/*.mov
+data/*.avi
+models/*
+!models/.gitkeep
+
+# Unlicensed third-party dataset excluded pending permission
+web/data/base.csv
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.impeccable/review/

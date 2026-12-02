@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImoKo‘prik</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Paxta choy idishi: eshituvchi = kobalt, imo qiluvchi = choy rangi, oltin hoshiya = hozir jonli narsa. */
+:root{--yer:#F7F9FD;--surface:#fff;--ink:#141C3A;--mut:#56607E;--line:#D9DFEE;--line-2:#AEB8D3;
+  --kobalt:#1F3FA8;--kobalt-bg:#E6EBF8;--kobalt-ink:#1A3590;--on-kobalt:#fff;
+  --choy:#8A4B14;--choy-bg:#F6E9DC;--choy-ink:#6A3810;--on-choy:#fff;
+  --oltin:#B8902E;--oltin-bg:#F3E6C2;--on-oltin:#1B1606;--screen:#101A3E;--on-screen:#C9D2F0;
+  --paxta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cg fill='%231F3FA8'%3E%3Ccircle cx='7' cy='4' r='2.3'/%3E%3Ccircle cx='7' cy='10' r='2.3'/%3E%3Ccircle cx='4' cy='7' r='2.3'/%3E%3Ccircle cx='10' cy='7' r='2.3'/%3E%3C/g%3E%3Ccircle cx='7' cy='7' r='1.3' fill='%23C9A13B'/%3E%3Ccircle cx='21' cy='7' r='1.7' fill='%239DB0E6'/%3E%3C/svg%3E");
+  color-scheme:light}
+*{box-sizing:border-box;scrollbar-color:var(--line-2) transparent}
+[hidden]{display:none!important}
+::selection{background:var(--oltin-bg);color:var(--ink)}
+body{margin:0;background:var(--yer);color:var(--ink);font:17px/1.45 Commissioner,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--line-2)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--kobalt);outline-offset:3px}
+input,select{min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);caret-color:var(--choy)}
+input:hover,select:hover{border-color:var(--line-2)}
+input::placeholder{color:var(--mut)}
+input[type=checkbox]{flex:none;min-height:0;width:22px;height:22px;margin:0;accent-color:var(--choy)}
+.i{flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.pri{border-color:var(--kobalt);background:var(--kobalt);color:var(--on-kobalt)}
+button.pri:hover:not(:disabled){border-color:var(--kobalt-ink)}
+
+/* tepa: oq chinni, oltin chiziq, ostida paxta naqshi */
+.top{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:10px 40px;padding:14px clamp(16px,3vw,40px);background:var(--surface);border-bottom:2px solid var(--oltin);margin-bottom:22px}
+.top::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 5px);height:14px;background:var(--paxta) 0 0/28px 14px repeat-x}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--kobalt)}
+.brand svg{width:42px;height:24px}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+nav .grp{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+nav button{min-height:42px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--mut);font-weight:500}
+nav button:hover:not(.on){background:var(--kobalt-bg);color:var(--kobalt-ink)}
+nav button.on{background:var(--kobalt);color:var(--on-kobalt);font-weight:700}
+nav .train::before{content:"";width:1px;height:26px;margin-right:12px;background:var(--line)}
+nav .train span{margin-right:6px;font-size:14px;color:var(--mut)}
+
+.wrap{display:grid;grid-template-columns:minmax(320px,540px) minmax(0,1fr);align-items:start;gap:28px;max-width:1440px;margin:0 auto;padding:22px clamp(16px,3vw,40px) 28px}
+.signer{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* sahna: kobalt tun; jonli bo‘lsa oltin qo‘sh hoshiya */
+.stage{position:relative;aspect-ratio:4/3;background:var(--screen);border-radius:18px;overflow:hidden;container-type:inline-size;outline:3px solid transparent;outline-offset:4px}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.stage.ip canvas{transform:none}
+.stage.live{outline-color:var(--oltin);animation:gild .42s cubic-bezier(.16,1,.3,1)}
+.stage.live::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgb(6 10 34/.6));pointer-events:none}
+.camrow{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.camrow .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#start{border-color:var(--choy);background:var(--choy);color:var(--on-choy);font-size:18px}
+#ipStart{border-color:#3A4778;background:none;color:#fff}
+#status{max-width:40ch;color:var(--on-screen);font-size:15px}
+.stage.live .camrow{inset:14px auto auto 14px;padding:0}
+.stage.live .btns{display:none}
+.stage.live #status{padding:5px 12px;border-radius:999px;background:var(--oltin);color:var(--on-oltin);font-weight:700;font-size:14px}
+.read{position:absolute;left:18px;right:18px;bottom:12px;z-index:2;color:#fff;text-shadow:0 2px 14px rgb(6 10 34/.55)}
+.stage:not(.live) .read{display:none}
+#cur{font-size:min(30cqi,170px);font-weight:800;line-height:.95;letter-spacing:-.03em;overflow-wrap:anywhere}
+#cur.idle{display:none}
+#cur.long{font-size:min(9cqi,52px);line-height:1.1;letter-spacing:-.01em}
+#conf{margin-top:4px;color:#DCE3F7;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}#conf:empty{display:none}
+
+/* imo qiluvchining gapi: choy rangida */
+.compose{display:flex;flex-direction:column;gap:12px}
+body:not([data-tab=rec]) .compose{display:none}
+#out{min-height:80px;padding:12px 18px;border:2px solid var(--choy);border-radius:14px;background:var(--surface);color:var(--choy-ink);font-size:clamp(26px,3vw,40px);font-weight:700;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+#out:empty::before{content:"Imo qiling: harflar shu yerda yig‘iladi";color:var(--mut);font-size:18px;font-weight:400;letter-spacing:0}
+button.say{min-height:66px;border-color:var(--choy);background:var(--choy);color:var(--on-choy);font-size:22px;font-weight:700;border-radius:14px}
+button.say:hover:not(:disabled){border-color:var(--choy-ink)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.acts .end{display:flex;gap:10px;margin-left:auto}
+#bs{width:56px;padding:0}
+.seg{display:inline-flex;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--mut)}
+.seg input:checked+span{background:var(--choy-bg);color:var(--choy-ink);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--kobalt);outline-offset:1px}
+.phr{display:flex;flex-wrap:wrap;gap:8px}
+.phr button{min-height:44px;padding:0 16px;border-color:transparent;border-radius:999px;background:var(--choy-bg);color:var(--choy-ink);font-size:16px}
+.phr button:hover{border-color:var(--choy)}
+.type{display:flex;gap:10px}.type input{flex:1;min-width:0}
+#note{padding:10px 14px;border:1px solid var(--oltin);border-radius:12px;background:var(--oltin-bg);color:var(--on-oltin);font-size:14px}
+
+/* o‘ng tomon: suhbat va o‘rgatish bo‘limlari */
+.side{min-width:0;padding:24px clamp(16px,2.2vw,30px);border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.side h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.panel{display:none}.panel.on{display:block}
+#p-rec.on{display:flex;flex-direction:column;gap:14px}
+#mic{min-height:66px;border-color:var(--kobalt);background:var(--kobalt);color:var(--on-kobalt);font-size:22px;font-weight:700;border-radius:14px;outline:3px solid transparent;outline-offset:4px}
+#mic:hover:not(:disabled){border-color:var(--kobalt-ink)}
+#mic.live{outline-color:var(--oltin);animation:gild .42s cubic-bezier(.16,1,.3,1)}
+#mic.live:focus-visible{outline-color:var(--oltin)}
+button.quiet{align-self:flex-end;min-height:40px;border-color:transparent;background:none;color:var(--mut);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+button.quiet:hover:not(:disabled){border-color:transparent;color:var(--ink)}
+.small{font-size:14px;color:var(--mut)}.small:empty{display:none}
+.head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+.head h2{margin-right:auto}
+.head button{min-height:40px;padding:0 14px;font-size:15px}
+#log{display:flex;flex-direction:column;gap:14px;height:clamp(320px,calc(100vh - 400px),760px);overflow:auto;padding:8px;scrollbar-width:thin}
+#log:empty::before{content:"Suhbat shu yerda ko‘rinadi. Eshituvchi «Gapirish» tugmasini bossin; imo qiluvchi chapda imo qiladi, ibora tanlaydi yoki yozadi.";margin:auto;max-width:36ch;text-align:center;color:var(--mut)}
+.m{max-width:88%;padding:10px 18px 14px;border-radius:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;outline:2px solid transparent;outline-offset:3px}
+.m small{display:flex;gap:8px;margin-bottom:2px;font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0}
+.m small b{font-weight:700}
+.m time{font-variant-numeric:tabular-nums}
+.m.ovoz{align-self:flex-start;background:var(--kobalt-bg);color:var(--kobalt-ink);font-size:clamp(22px,2.2vw,28px)}
+.m.imo{align-self:flex-end;background:var(--choy-bg);color:var(--choy-ink);font-size:clamp(20px,1.9vw,24px)}
+#log .m:last-child{font-size:clamp(30px,3.6vw,52px);font-weight:700;letter-spacing:-.02em;line-height:1.12;outline-color:var(--oltin);animation:gild .42s cubic-bezier(.16,1,.3,1)}
+.m .sign{display:flex;min-height:40px;margin-top:10px;padding:0 14px;border-color:var(--kobalt);background:none;color:var(--kobalt-ink);font-size:15px;letter-spacing:0}
+#interim{color:var(--kobalt-ink);font-size:24px;font-weight:500}
+#interim:not(:empty)::before{content:"Tinglanmoqda…";display:block;color:var(--mut);font-size:14px}
+@keyframes gild{from{outline-offset:16px;outline-color:transparent}}
+
+/* katta ekran: eng yangi gapni suhbatdoshga ko‘rsatish */
+#katta{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(24px,6vw,80px);border:0;background:var(--kobalt);color:var(--on-kobalt)}
+#katta.imo{background:var(--choy);color:var(--on-choy)}
+#katta[open]{display:flex;flex-direction:column;gap:24px}
+#katta::backdrop{background:var(--screen)}
+#kattaW{font-size:18px;font-weight:600;opacity:.85}
+#kattaT{flex:1;font-size:clamp(40px,9vw,128px);font-weight:800;line-height:1.08;letter-spacing:-.03em;overflow:auto;overflow-wrap:anywhere}
+#kattaX{align-self:flex-start;border-color:currentColor;background:none;color:inherit}
+
+/* o‘rgatish bo‘limlari */
+.panel>h2{margin-bottom:10px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+label.row{flex-wrap:nowrap;align-items:flex-start;max-width:70ch}
+#signer{width:12em}
+.grow{flex:1;min-width:160px}
+.mut{font-size:15px;color:var(--mut);max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:3px 10px;border-radius:8px;background:var(--yer);font-size:14px;font-variant-numeric:tabular-nums}.chip.ok{background:var(--choy-bg);color:var(--choy-ink);font-weight:600}
+pre{white-space:pre-wrap;padding:14px 16px;border-radius:12px;background:var(--yer);font-family:inherit;font-size:15px;font-variant-numeric:tabular-nums}pre:empty{display:none}
+#stats{font-variant-numeric:tabular-nums}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.lc{padding:6px 14px;border:2px solid transparent;border-radius:12px;background:var(--yer);font-size:28px;font-weight:700}
+.cards .w{display:flex;flex-wrap:wrap;gap:8px}
+.lc.gap{width:10px;padding:0;background:none}
+.lc.sign{border-color:var(--choy);font-size:20px}
+.lc.bad{background:var(--oltin-bg);color:var(--on-oltin)}
+.lc.on{border-color:var(--choy);background:var(--choy);color:var(--on-choy)}
+#sk{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:18px;background:var(--screen)}
+body:not([data-tab=txt]) #sk,body[data-tab=txt] .stage{display:none}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.tile{padding:6px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.tile:hover{border-color:var(--choy)}
+.tile canvas{width:100%;border-radius:10px;background:var(--screen)}
+footer{max-width:1440px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 28px;font-size:14px;color:var(--mut)}
+
+@media(max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:16px}
+  body[data-tab=rec] .side{order:-1}
+  nav,nav .grp{flex-wrap:nowrap}
+  nav{width:100%;overflow-x:auto;scrollbar-width:none}
+  nav button{white-space:nowrap}
+  nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:28px}
+  body[data-tab=txt] .side{order:-1}
+  #log{height:auto;min-height:180px;max-height:60vh}
+}
+@media(max-width:480px){
+  .brand{font-size:22px}
+  nav button{min-height:40px;padding:0 12px;font-size:15px}
+  .acts .end{margin-left:0}
+  button.say,#mic{font-size:20px}
+  .stage{outline-offset:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body data-tab="rec">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.8 6.3a8.3 8.3 0 0 1 0 11.4"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.5a1.5 1.5 0 0 1 3 0v6M14 10.5V6a1.5 1.5 0 0 1 3 0v6.5M17 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-.6a7 7 0 0 1-5.4-2.6l-3.1-3.8a1.5 1.5 0 0 1 2.3-1.9L8 14.5"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+<header class="top">
+ <h1 class="brand"><svg viewBox="0 0 42 24" aria-hidden="true" fill="none" stroke-width="4" stroke-linecap="round"><path d="M3 21Q3 5 21 5" style="stroke:var(--choy)"/><path d="M21 5Q39 5 39 21" style="stroke:var(--kobalt)"/><circle cx="21" cy="5" r="3.2" style="fill:var(--oltin)"/></svg>ImoKo‘prik</h1>
+ <nav aria-label="Bo‘limlar">
+  <div class="grp"><button data-tab="rec" class="on">Suhbat</button><button data-tab="txt">Matn → imo-ishora</button></div>
+  <div class="grp train"><span>O‘rgatish:</span><button data-tab="col">Harflar</button><button data-tab="wrd">So‘zlar</button><button data-tab="mod">Model</button></div>
+ </nav>
+</header>
+
+<main class="wrap">
+ <section class="signer" aria-label="Imo qiluvchi">
+  <div class="stage"><video id="v" playsinline muted></video><canvas id="c"></canvas>
+   <div class="camrow"><span id="status">Kamera o‘chiq</span>
+    <div class="btns"><button id="start"><svg class="i" aria-hidden="true"><use href="#i-cam"/></svg>Kamerani yoqish</button><button id="ipStart" title="kamera.bat orqali ochilganda ishlaydi">IP kamera</button></div></div>
+   <div class="read"><div id="cur" class="idle">–</div><div id="conf"></div></div></div>
+
+  <div class="compose">
+   <div id="out" aria-live="polite"></div>
+   <button id="say" class="say"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg>Ovoz chiqarib aytish</button>
+   <div class="acts">
+    <button id="bs" aria-label="Oxirgisini o‘chirish" title="Oxirgisini o‘chirish"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div id="mode" class="seg" role="radiogroup" aria-label="Tanish rejimi">
+     <label><input type="radio" name="mode" value="letter" checked><span>Harflab</span></label>
+     <label><input type="radio" name="mode" value="word"><span>So‘zlab</span></label>
+    </div>
+    <div class="end"><button id="cp">Nusxa</button><button id="clr">Tozalash</button></div>
+   </div>
+   <div class="mut" id="recHint"></div>
+   <div class="phr" id="phr"></div>
+   <form class="type" id="typeF"><input id="typeIn" placeholder="Yoki yozing va Enter bosing" autocomplete="off" aria-label="Aytiladigan matn"><button>Aytish</button></form>
+  </div>
+  <canvas id="sk" width="540" height="540" aria-label="Imo-ishora skeleti"></canvas>
+  <div id="note" hidden></div>
+ </section>
+
+ <section class="side">
+  <div class="panel on" id="p-rec">
+   <button id="mic"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Gapirish</button>
+   <span class="small">Eshituvchi uchun. Ovoz tanish uchun brauzer xizmatiga (Google yoki Microsoft) yuboriladi.</span>
+   <div class="small" id="voiceHint"></div>
+   <div class="head"><h2>Suhbat</h2><button id="kattaBtn" disabled><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg>Katta ekranda</button></div>
+   <div id="log" aria-live="polite"></div>
+   <div id="interim"></div>
+   <button id="logClr" class="quiet" disabled>Suhbatni tozalash</button>
+  </div>
+
+  <div class="panel" id="p-col">
+   <h2>Harf namunalarini yig‘ish</h2>
+   <p class="mut">Harfni tanlang, shaklini ko‘rsating va «Yozish» ni bosing: 3 soniyadan keyin 60 kadr olinadi. Harf shaklini karlar hamjamiyati vakili tasdiqlashi kerak.</p>
+   <div class="row"><input id="signer" placeholder="Anonim kod: P01" size="10" aria-label="Anonim kod"><select id="letter" aria-label="Harf"></select></div>
+   <label class="row"><input type="checkbox" id="consent"> Ishtirokchi rozi: qo‘l nuqtalari (video emas) tadqiqot uchun saqlanadi, ruxsatsiz tarqatilmaydi, istalgan vaqtda o‘chiriladi.</label>
+   <div class="row"><button id="recBtn" class="pri">Yozish</button><span id="recMsg" class="mut"></span></div>
+   <div class="mut">Shu ishtirokchi uchun namunalar:</div><div class="chips" id="chips"></div>
+  </div>
+
+  <div class="panel" id="p-wrd">
+   <h2>So‘z-ishoralarni yozish</h2>
+   <p class="mut">Tayyor ma’lumot yo‘q: har so‘zni kamida 3–5 marta o‘zingiz yozasiz. Ro‘yxat: akkomron/uzslr-isolated-dynamic loyihasidagi 50 atama (faqat nomlari). Faqat qo‘l ishlatiladi, yuz va tana hisobga olinmaydi.</p>
+   <form class="row" id="addF"><input id="newWord" placeholder="O‘z so‘zingiz: rahmat" class="grow" aria-label="Yangi so‘z"><button>Ro‘yxatga qo‘shish</button></form>
+   <div class="row"><select id="word" aria-label="So‘z"></select><button id="wRec" class="pri">Bir takror yozish</button></div>
+   <div id="wMsg" class="mut"></div>
+   <div class="row"><button id="wEval">Tekshirish</button><label class="mut">Chegara <input id="wThr" type="number" step="0.1" min="0" placeholder="avto" style="width:110px"></label><button id="wWipe">So‘zlarni o‘chirish</button></div>
+   <pre id="wOut"></pre><div class="chips" id="wChips"></div>
+  </div>
+
+  <div class="panel" id="p-txt">
+   <h2>Matnni imo-ishorada ko‘rsatish</h2>
+   <div class="row"><input id="txtIn" value="Salom" class="grow" aria-label="Matn"><button id="show" class="pri">Ko‘rsatish</button></div>
+   <div class="cards" id="cards"></div>
+   <p class="mut" style="margin-top:14px">«So‘zlar»da yozilgan so‘z va iboralar (choy rangli ramka) yozilgan harakati bilan ko‘rsatiladi, qolgani harfma-harf. Bu qo‘l skeleti, 3D avatar emas, va imo-ishora grammatikasi bo‘yicha tarjima qilmaydi.</p>
+  </div>
+
+  <div class="panel" id="p-mod">
+   <h2>Model</h2>
+   <div id="stats" class="mut"></div>
+   <div class="row"><button id="eval">Baholash (ishtirokchi bo‘yicha)</button><button id="dl">CSV yuklab olish</button>
+    <button onclick="document.getElementById('up').click()">CSV yuklash</button><input type="file" id="up" accept=".csv" hidden>
+    <button id="wipe">Hammasini o‘chirish</button></div>
+   <pre id="evalOut"></pre>
+   <div class="row"><button id="sheetBtn">Tekshiruv varag‘i (tayyor sinflar)</button><button id="confirm">Harf nomlari to‘g‘ri</button></div>
+   <div class="mut">Har bir shakl ostida harf nomi. Alifbo rasmi bilan solishtiring; noto‘g‘ri bo‘lsa shaklni bosib tuzating.</div>
+   <div class="sheet" id="sheet"></div>
+  </div>
+ </section>
+</main>
+<dialog id="katta"><div id="kattaW"></div><p id="kattaT"></p><button id="kattaX">Yopish</button></dialog>
+<footer>Prototip. Daktil alifbosi rasmiy tasdiqlanmagan, so‘zlar faqat o‘zingiz yozganlaridan taniladi. Video hech qayerga yuborilmaydi: imo tanish shu brauzerda ishlaydi.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
